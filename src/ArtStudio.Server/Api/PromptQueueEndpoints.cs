@@ -30,6 +30,8 @@ public static class PromptQueueEndpoints
     {
         app.MapGet("/api/prompt-queue", async (PromptQueueService prompts, CancellationToken ct) =>
             (await prompts.ListAsync(ct)).Select(PromptQueueItemDto.From).ToList());
+        app.MapPost("/api/prompt-queue/pause", (PromptQueueService prompts, CancellationToken ct) => prompts.SetPausedAsync(true, ct));
+        app.MapPost("/api/prompt-queue/resume", (PromptQueueService prompts, CancellationToken ct) => prompts.SetPausedAsync(false, ct));
         app.MapPost("/api/prompt-queue/{setId:int}/move", (int setId, MoveJobRequest request, PromptQueueService prompts, CancellationToken ct) =>
             prompts.MoveAsync(setId, request.Move, ct));
         app.MapPost("/api/prompt-queue/{setId:int}/cancel", (int setId, PromptQueueService prompts, CancellationToken ct) =>

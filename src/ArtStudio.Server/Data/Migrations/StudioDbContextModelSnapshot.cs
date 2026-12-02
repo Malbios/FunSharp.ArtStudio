@@ -524,6 +524,9 @@ namespace ArtStudio.Server.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("PromptQueuePaused")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("ProtectedDeviantArtClientSecret")
                         .HasColumnType("TEXT");
 

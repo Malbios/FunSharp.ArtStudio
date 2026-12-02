@@ -13,7 +13,7 @@ export function QueuePage() {
   useStudioEvents(['JobUpdated', 'QueueStateChanged', 'SetDeleted'], queue.reload)
 
   const data = queue.data
-  const allPaused = data !== undefined && data.imagesPaused && data.videosPaused
+  const allPaused = data !== undefined && data.imagesPaused && data.videosPaused && data.promptsPaused
 
   return (
     <div>
@@ -28,7 +28,7 @@ export function QueuePage() {
 
       {queue.error && <p className="error">{queue.error}</p>}
       {data && queueSections(data).map((section) => <QueueSectionView key={section.kind} section={section} />)}
-      <PromptQueueSection />
+      <PromptQueueSection paused={data?.promptsPaused ?? false} />
     </div>
   )
 }

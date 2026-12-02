@@ -111,6 +111,7 @@ export type QueueMove = 'Top' | 'Up' | 'Down' | 'Bottom'
 export interface QueueState {
   imagesPaused: boolean
   videosPaused: boolean
+  promptsPaused: boolean
   /** The kind ComfyUI ran last, whose model is still loaded; null after a restart. */
   loadedKind: JobKind | null
   /** Whether images and videos render on the same ComfyUI server, so one kind waits for the other. */
@@ -532,13 +533,15 @@ export const api = {
   deleteSet: (setId: number) => request<void>('DELETE', `/api/sets/${setId}`),
 
   queue: () => request<QueueState>('GET', '/api/queue'),
-  /** Without a kind, pauses both the image and the video jobs. */
+  /** Without a kind, pauses the image and the video jobs and the prompts. */
   pauseQueue: (kind?: JobKind) => request<void>('POST', `/api/queue/pause${kind ? `?kind=${kind}` : ''}`),
   resumeQueue: (kind?: JobKind) => request<void>('POST', `/api/queue/resume${kind ? `?kind=${kind}` : ''}`),
   cancelJob: (jobId: number) => request<void>('POST', `/api/jobs/${jobId}/cancel`),
   retryJob: (jobId: number) => request<void>('POST', `/api/jobs/${jobId}/retry`),
   moveJob: (jobId: number, move: QueueMove) => request<void>('POST', `/api/jobs/${jobId}/move`, { move }),
   promptQueue: () => request<PromptQueueItem[]>('GET', '/api/prompt-queue'),
+  pausePrompts: () => request<void>('POST', '/api/prompt-queue/pause'),
+  resumePrompts: () => request<void>('POST', '/api/prompt-queue/resume'),
   movePrompt: (setId: number, move: QueueMove) => request<void>('POST', `/api/prompt-queue/${setId}/move`, { move }),
   cancelPrompt: (setId: number) => request<void>('POST', `/api/prompt-queue/${setId}/cancel`),
 

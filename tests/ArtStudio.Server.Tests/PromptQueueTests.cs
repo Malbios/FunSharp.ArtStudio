@@ -141,6 +141,42 @@ public sealed class PromptQueueTests : IDisposable
     }
 
     [Fact]
+    public async Task Pausing_LetsTheRunningPromptFinish_AndStartsNoOtherUntilResumed()
+    {
+        var (running, first, second, _) = await QueueFourAsync();
+
+        (await _client.PostAsync("/api/prompt-queue/pause", null)).EnsureSuccessStatusCode();
+        _factory.Vision.HoldAnswers = false;
+        await WaitForStateAsync(running, PromptGenerationState.Done);
+        await Task.Delay(300);
+
+        Assert.Equal(PromptGenerationState.Queued, (await GetSetAsync(_client, first)).PromptGeneration.State);
+        Assert.Equal<byte>([1], DescribedMarkers());
+        var queue = await GetQueueAsync(_client);
+        Assert.Equal((false, false, true), (queue.ImagesPaused, queue.VideosPaused, queue.PromptsPaused));
+
+        (await _client.PostAsync("/api/prompt-queue/resume", null)).EnsureSuccessStatusCode();
+        await WaitForStateAsync(second, PromptGenerationState.Done);
+        Assert.Equal<byte>([1, 4, 2, 3], DescribedMarkers());
+        Assert.False((await GetQueueAsync(_client)).PromptsPaused);
+    }
+
+    [Fact]
+    public async Task PausingAll_PausesPromptsToo_AndResumingAllResumesThem()
+    {
+        (await _client.PostAsync("/api/queue/pause", null)).EnsureSuccessStatusCode();
+        var paused = await GetQueueAsync(_client);
+        Assert.Equal((true, true, true), (paused.ImagesPaused, paused.VideosPaused, paused.PromptsPaused));
+
+        (await _client.PostAsync("/api/queue/resume?kind=Image", null)).EnsureSuccessStatusCode();
+        Assert.True((await GetQueueAsync(_client)).PromptsPaused);
+
+        (await _client.PostAsync("/api/queue/resume", null)).EnsureSuccessStatusCode();
+        var resumed = await GetQueueAsync(_client);
+        Assert.Equal((false, false, false), (resumed.ImagesPaused, resumed.VideosPaused, resumed.PromptsPaused));
+    }
+
+    [Fact]
     public async Task Cancelling_IsRefused_WhenNothingIsQueued()
     {
         var setId = await CreateDraftAsync(1);

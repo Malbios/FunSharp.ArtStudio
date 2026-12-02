@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ArtStudio.Server.Vision;
 
 /// <summary>The order of the waiting vision prompts, and moving or cancelling them.</summary>
-public sealed class PromptQueueService(StudioDbContext db, PromptGenerationQueue promptQueue, StudioNotifier notifier)
+public sealed class PromptQueueService(StudioDbContext db, AppPaths paths, PromptGenerationQueue promptQueue, StudioNotifier notifier)
 {
     private static readonly PromptGenerationState[] Active = [PromptGenerationState.Running, PromptGenerationState.Queued];
 
@@ -86,5 +86,17 @@ public sealed class PromptQueueService(StudioDbContext db, PromptGenerationQueue
 
         promptQueue.CancelRunning(setId);
         await notifier.SetUpdated(setId);
+    }
+
+    /// <summary>A running prompt finishes; while paused, no waiting one starts.</summary>
+    public async Task SetPausedAsync(bool paused, CancellationToken ct)
+    {
+        var settings = await SettingsStore.LoadAsync(db, paths, ct);
+        settings.PromptQueuePaused = paused;
+        await db.SaveChangesAsync(ct);
+
+        await notifier.QueueStateChanged(settings);
+        if (!paused)
+            promptQueue.Wake();
     }
 }

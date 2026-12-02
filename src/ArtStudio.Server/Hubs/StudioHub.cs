@@ -1,3 +1,4 @@
+using ArtStudio.Server.Domain;
 using Microsoft.AspNetCore.SignalR;
 
 namespace ArtStudio.Server.Hubs;
@@ -15,8 +16,13 @@ public sealed class StudioNotifier(IHubContext<StudioHub> hub)
     public Task JobCompleted(int jobId, int setId, string prompt) =>
         hub.Clients.All.SendAsync("JobCompleted", new { jobId, setId, prompt });
 
-    public Task QueueStateChanged(bool imagesPaused, bool videosPaused) =>
-        hub.Clients.All.SendAsync("QueueStateChanged", new { imagesPaused, videosPaused });
+    public Task QueueStateChanged(StudioSettings settings) =>
+        hub.Clients.All.SendAsync("QueueStateChanged", new
+        {
+            imagesPaused = settings.ImageQueuePaused,
+            videosPaused = settings.VideoQueuePaused,
+            promptsPaused = settings.PromptQueuePaused,
+        });
 
     public Task SetUpdated(int setId) =>
         hub.Clients.All.SendAsync("SetUpdated", new { setId });

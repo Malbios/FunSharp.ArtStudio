@@ -31,6 +31,7 @@ function job(kind: JobKind, status: JobStatus = 'Queued'): Job {
 const state = (active: Job[], changes: Partial<QueueState> = {}): QueueState => ({
   imagesPaused: false,
   videosPaused: false,
+  promptsPaused: false,
   loadedKind: null,
   sharedServer: true,
   active,

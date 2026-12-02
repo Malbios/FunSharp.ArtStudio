@@ -57,7 +57,11 @@ public sealed class PromptGenerationWorker(
     private async Task<int?> NextQueuedDraftAsync(CancellationToken ct)
     {
         using var scope = scopeFactory.CreateScope();
-        return await scope.ServiceProvider.GetRequiredService<StudioDbContext>().PromptSets
+        var db = scope.ServiceProvider.GetRequiredService<StudioDbContext>();
+        var settings = await SettingsStore.LoadAsync(db, scope.ServiceProvider.GetRequiredService<AppPaths>(), ct);
+        if (settings.PromptQueuePaused)
+            return null;
+        return await db.PromptSets
             .Where(s => s.PromptGeneration == PromptGenerationState.Queued)
             .OrderBy(s => s.PromptQueuePosition)
             .ThenBy(s => s.Id)

@@ -9,7 +9,7 @@ import { Pager } from '../paging/Pager'
 import { usePagedItems } from '../paging/usePagedItems'
 import { MOVES } from './queueMoves'
 
-export function PromptQueueSection() {
+export function PromptQueueSection({ paused }: { paused: boolean }) {
   const prompts = useLoad(api.promptQueue)
   useStudioEvents(['SetUpdated', 'SetDeleted'], prompts.reload)
   const items = prompts.data ?? []
@@ -25,7 +25,18 @@ export function PromptQueueSection() {
           Prompts{' '}
           <span className="hint">{items.length > 0 ? `${items.length} waiting or running` : 'nothing queued'}</span>
         </h3>
+        <button type="button" onClick={() => void (paused ? api.resumePrompts() : api.pausePrompts())}>
+          {paused ? 'Resume prompts' : 'Pause prompts'}
+        </button>
       </div>
+      {paused && (
+        <div className="queue-banner">
+          <span>Prompts are paused. A prompt already running still finishes.</span>
+          <button type="button" onClick={() => void api.resumePrompts()}>
+            Resume
+          </button>
+        </div>
+      )}
       {prompts.error && <p className="error">{prompts.error}</p>}
       {pager}
       <div className="job-grid">

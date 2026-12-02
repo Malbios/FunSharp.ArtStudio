@@ -114,7 +114,7 @@ public sealed record VideoDto(
 /// whether images and videos render on the same ComfyUI server, so one kind waits for the other.
 /// </summary>
 public sealed record QueueDto(
-    bool ImagesPaused, bool VideosPaused, JobKind? LoadedKind, bool SharedServer, IReadOnlyList<JobDto> Active);
+    bool ImagesPaused, bool VideosPaused, bool PromptsPaused, JobKind? LoadedKind, bool SharedServer, IReadOnlyList<JobDto> Active);
 
 public sealed record SetSummaryDto(
     int Id,

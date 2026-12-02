@@ -13,6 +13,7 @@ public class StudioSettings
     public bool NotifyOnQueueEmpty { get; set; }
     public bool ImageQueuePaused { get; set; }
     public bool VideoQueuePaused { get; set; }
+    public bool PromptQueuePaused { get; set; }
     public string? DeviantArtClientId { get; set; }
     public string? ProtectedDeviantArtClientSecret { get; set; }
     public string? ProtectedDeviantArtRefreshToken { get; set; }

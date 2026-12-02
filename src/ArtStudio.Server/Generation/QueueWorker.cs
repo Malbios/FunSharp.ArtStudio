@@ -187,7 +187,7 @@ public sealed class QueueWorker(
                 await db.Entry(settings).ReloadAsync(CancellationToken.None);
                 settings.SetPaused(job.Kind, paused: true);
                 await FinishAsync(db, job, JobStatus.Failed, ex.Message);
-                await notifier.QueueStateChanged(settings.ImageQueuePaused, settings.VideoQueuePaused);
+                await notifier.QueueStateChanged(settings);
             }
         }
         finally

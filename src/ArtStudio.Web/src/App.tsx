@@ -145,14 +145,15 @@ function QueueNavLink() {
   const failed = queue.data?.active.some((job) => job.status === 'Failed') ?? false
   const imagesPaused = queue.data?.imagesPaused ?? false
   const videosPaused = queue.data?.videosPaused ?? false
+  const promptsPaused = queue.data?.promptsPaused ?? false
 
   return (
     <NavLink to="/queue">
       Queue
       {pendingPrompts > 0 && (
         <span
-          className="nav-count"
-          title={`${pendingPrompts} ${pendingPrompts === 1 ? 'prompt' : 'prompts'} waiting for or running on the vision model`}
+          className={promptsPaused ? 'nav-count paused' : 'nav-count'}
+          title={`${pendingPrompts} ${pendingPrompts === 1 ? 'prompt' : 'prompts'} waiting for or running on the vision model${promptsPaused ? ', paused' : ''}`}
         >
           {pendingPrompts} p
         </span>

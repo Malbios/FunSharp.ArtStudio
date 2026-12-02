@@ -199,7 +199,7 @@ public sealed class QueueService(
         settings.SetPaused(kind, paused);
         await db.SaveChangesAsync(ct);
 
-        await notifier.QueueStateChanged(settings.ImageQueuePaused, settings.VideoQueuePaused);
+        await notifier.QueueStateChanged(settings);
         if (!paused)
             queue.Wake();
     }
